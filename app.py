@@ -1,4 +1,4 @@
-mport streamlit as st
+import streamlit as st
 import subprocess
 import google.generativeai as genai
 import os
