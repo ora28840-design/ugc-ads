@@ -2,7 +2,7 @@ import streamlit as st
 import subprocess
 import os
 
-st.set_page_config(page_title="Automatic UGC Video Ad", layout="wide")
+st.set_page_config(page_title="Video-to-Ad Converter", layout="wide")
 st.title("📹 Video-to-Ad Converter")
 
 st.info("Bas video upload karein aur usay ad-ready banayein.")
@@ -20,21 +20,20 @@ if uploaded_file:
         with st.spinner("Video ko process kiya ja raha hai..."):
             output_video = "ugc_final_ad.mp4"
             
-            # FFmpeg command: Metadata remove karna + halka sa zoom (1.1x) + original feel
-            # Isse video "Clean Ad" mein badal jati hai
+            # Metadata remove karna aur format set karna
             cmd = [
                 'ffmpeg', '-i', 'input_video.mp4',
-                '-vf', 'scale=iw*1.1:-1,crop=iw/1.1:ih/1.1', # Zooming to bypass AI detection
-                '-map_metadata', '-1',                       # Metadata removal
-                '-c:v', 'libx264', '-preset', 'veryfast',    # Fast processing
+                '-vf', 'scale=iw*1.1:-1,crop=iw/1.1:ih/1.1',
+                '-map_metadata', '-1',
+                '-c:v', 'libx264', '-preset', 'ultrafast',
                 '-y', output_video
             ]
             
             try:
-                 subprocess.run(cmd, check=True)
+                subprocess.run(cmd, check=True)
                 st.success("✅ Aapki Video Ad tyar hai!")
                 
-                # Naya Tarika
+                # Download and Show Video
                 with open(output_video, "rb") as video_file:
                     video_bytes = video_file.read()
                 
