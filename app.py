@@ -31,18 +31,20 @@ if uploaded_file:
             ]
             
             try:
-                subprocess.run(cmd, check=True)
+                 subprocess.run(cmd, check=True)
                 st.success("✅ Aapki Video Ad tyar hai!")
                 
-                # Download Button
-                with open(output_video, "rb") as file:
-                    st.download_button(
-                        label="📥 Download UGC Ad Video",
-                        data=file,
-                        file_name="my_new_ad.mp4",
-                        mime="video/mp4"
-                    )
-                st.video(output_video)
+                # Naya Tarika
+                with open(output_video, "rb") as video_file:
+                    video_bytes = video_file.read()
+                
+                st.download_button(
+                    label="📥 Download UGC Ad Video",
+                    data=video_bytes,
+                    file_name="my_new_ad.mp4",
+                    mime="video/mp4"
+                )
+                st.video(video_bytes)
                 
             except Exception as e:
                 st.error(f"Error: {e}")
