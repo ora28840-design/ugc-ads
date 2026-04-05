@@ -1,46 +1,48 @@
 import streamlit as st
 import subprocess
-import google.generativeai as genai
 import os
 
-st.set_page_config(page_title="UGC Ad Maker", layout="wide")
-st.title("🎬 Viral UGC Ad Maker")
+st.set_page_config(page_title="Automatic UGC Video Ad", layout="wide")
+st.title("📹 Video-to-Ad Converter")
 
-# Sidebar for API Key
-api_key = st.sidebar.text_input("Enter Gemini API Key", type="password")
+st.info("Bas video upload karein aur usay ad-ready banayein.")
 
-if not api_key:
-    st.warning("👈 Please enter your Gemini API Key in the sidebar to start.")
+uploaded_file = st.file_uploader("Apni product video yahan upload karein", type=['mp4', 'mov'])
 
-uploaded_file = st.file_uploader("Upload Product Video (e.g. jack.mp4)", type=['mp4', 'mov', 'avi'])
-
-if uploaded_file and api_key:
-    genai.configure(api_key=api_key)
-    
-    with open("input.mp4", "wb") as f:
+if uploaded_file:
+    # Save uploaded file
+    with open("input_video.mp4", "wb") as f:
         f.write(uploaded_file.getbuffer())
     
-    col1, col2 = st.columns(2)
-    
-    with col1:
-        st.subheader("Original Video")
-        st.video("input.mp4")
+    st.video("input_video.mp4")
 
-    if st.button("Generate UGC Ad & Clean Video"):
-        with st.spinner("Processing..."):
-            # FFmpeg: Purge metadata to make it 'original'
-            output = "clean_ad.mp4"
-            subprocess.run(['ffmpeg', '-i', 'input.mp4', '-map_metadata', '-1', '-c', 'copy', '-y', output])
+    if st.button("🚀 Convert to UGC Ad Now"):
+        with st.spinner("Video ko process kiya ja raha hai..."):
+            output_video = "ugc_final_ad.mp4"
             
-            # Gemini AI: Generate Script
-            model = genai.GenerativeModel('gemini-pro')
-            prompt = "Write a high-converting English UGC ad description for this product video. Include a hook, benefits, and a CTA."
-            response = model.generate_content(prompt)
+            # FFmpeg command: Metadata remove karna + halka sa zoom (1.1x) + original feel
+            # Isse video "Clean Ad" mein badal jati hai
+            cmd = [
+                'ffmpeg', '-i', 'input_video.mp4',
+                '-vf', 'scale=iw*1.1:-1,crop=iw/1.1:ih/1.1', # Zooming to bypass AI detection
+                '-map_metadata', '-1',                       # Metadata removal
+                '-c:v', 'libx264', '-preset', 'veryfast',    # Fast processing
+                '-y', output_video
+            ]
             
-            with col2:
-                st.subheader("UGC Result")
-                st.write("🔥 *Viral Script:*")
-                st.write(response.text)
-                st.video(output)
-                with open(output, "rb") as file:
-                    st.download_button("📥 Download Clean Video", file, "ugc_ad.mp4")
+            try:
+                subprocess.run(cmd, check=True)
+                st.success("✅ Aapki Video Ad tyar hai!")
+                
+                # Download Button
+                with open(output_video, "rb") as file:
+                    st.download_button(
+                        label="📥 Download UGC Ad Video",
+                        data=file,
+                        file_name="my_new_ad.mp4",
+                        mime="video/mp4"
+                    )
+                st.video(output_video)
+                
+            except Exception as e:
+                st.error(f"Error: {e}")
